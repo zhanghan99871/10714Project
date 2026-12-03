@@ -1,0 +1,14 @@
+# needle and the policy optimizer
+numpy>=1.24
+scipy>=1.9          # scipy.optimize.milp, the MILP planner
+ml_dtypes>=0.2      # bfloat16 arrays
+tqdm                # progress bars in apps/simple_ml.py
+
+# building the C++ / CUDA backends (CMake finds it through `python -m pybind11`)
+pybind11>=2.6
+
+# figures of the experiments (plot.py)
+matplotlib>=3.6
+
+# tests
+pytest>=7
