@@ -48,7 +48,7 @@ THEMES = {
                  series=["#3987e5", "#d95926", "#199e70", "#c98500"]),
 }
 # run groups -> categorical slots 1-3 (the most a scatter may use)
-GROUPS = [("fixed", "fixed policy (no LP)"), ("lp", "LP optimizer"), ("ablation", "LP ablation")]
+GROUPS = [("fixed", "fixed policy (no planner)"), ("lp", "planner"), ("ablation", "planner ablation")]
 # a policy is two choices: hue = precision (blue fp32, orange fp16), a light tint = the
 # activations are recomputed in backward instead of stored (faded toward the surface)
 POLICIES = [("fp32", "fp32: store", 0, False), ("none", "none: recompute", 0, True),
@@ -301,7 +301,7 @@ def fig_tradeoff(plt, ctx):
     if ref is not None:
         sub += f"; the hairlines cross at {ref['name']}, the reference ({gib(ref):.1f} GiB, {ref['ms_step']:.0f} ms/step"
         sub += f", test perplexity {ref['test_ppl']:.1f})." if rel else ")."
-    header(fig, t, "Time, memory and error of every run", sub,
+    header(fig, t, "Time, memory and test perplexity of every run", sub,
            group_handles(ctx, {r["group"] for r in runs}, any(r["infeasible"] for r in runs)))
     finalize(fig, placers)
     return fig
@@ -444,13 +444,13 @@ def fig_sweeps(plt, ctx):
             placers.append(end_labels(fig, ax, refs, t))
         row_axes[0].annotate(title, (0, 1), xycoords="axes fraction", xytext=(0, 26), textcoords="offset points",
                              fontsize=10.5, fontweight="bold", color=t["ink"], va="bottom")
-    handles = [Line2D([], [], color=color, marker="o", ms=7, mec=t["surface"], label="LP optimizer run"),
+    handles = [Line2D([], [], color=color, marker="o", ms=7, mec=t["surface"], label="planner run"),
                Line2D([], [], color=t["context"], lw=1, label="fixed policy (labeled at the right)"),
                Line2D([], [], ls="none", marker="_", ms=14, mew=1.6, color=t["ink"], label="the run's budget / ε")]
     if any(r["infeasible"] for _, _, sel, *_ in sweeps for r in sel):
         handles.append(Line2D([], [], ls="none", marker="o", ms=7, mfc=t["surface"], mec=color, mew=1.6,
                               label="hollow: no plan met every limit"))
-    header(fig, t, "What the limits buy: the LP optimizer along a budget and an error sweep",
+    header(fig, t, "What the limits buy: the planner along a budget and an error sweep",
            "Every point is one training run; the plans are re-solved every k epochs from the same profile.", handles)
     finalize(fig, placers)
     return fig
